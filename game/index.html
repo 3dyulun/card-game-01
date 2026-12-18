@@ -3,262 +3,383 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sakura Stack 櫻花接龍</title>
+<title>Sakura Slap 櫻花冚棉胎</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Georgia, 'Times New Roman', serif; background: radial-gradient(1200px 700px at 50% -10%, #3a2a1c 0%, #1d140d 55%, #120c07 100%); color: #f3ead9; min-height: 100vh; overflow-x: hidden; }
-  .petal { position: fixed; top: -30px; font-size: 20px; color: #e8a7b8; opacity: .55; animation: fall linear infinite; pointer-events: none; z-index: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: radial-gradient(1200px 720px at 50% -10%, #43301e 0%, #1d140d 55%, #120c07 100%); color: #f3ead9; min-height: 100vh; overflow-x: hidden; }
+  .petal { position: fixed; top: -30px; font-size: 20px; color: #e8a7b8; opacity: .5; animation: fall linear infinite; pointer-events: none; z-index: 0; }
   @keyframes fall { to { transform: translateY(110vh) rotate(320deg); } }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px 4px; position: relative; z-index: 2; }
-  h1 { font-size: 34px; letter-spacing: 1px; color: #f6e8c8; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
-  h1 .jp { color: #e8a7b8; font-size: 26px; }
-  .hud { display: flex; gap: 14px; font-size: 17px; }
-  .hud div { background: rgba(58,42,28,.85); border: 1px solid #b08d57; border-radius: 12px; padding: 7px 16px; min-width: 108px; text-align: center; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 26px 2px; position: relative; z-index: 2; }
+  h1 { font-size: 36px; letter-spacing: 1px; color: #f6e8c8; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  h1 .jp { color: #e8a7b8; font-size: 28px; }
+  .hud { display: flex; gap: 12px; font-size: 15px; }
+  .hud div { background: rgba(58,42,28,.88); border: 1px solid #b08d57; border-radius: 12px; padding: 6px 14px; min-width: 96px; text-align: center; }
   .hud b { display: block; font-size: 22px; color: #ffd98a; }
-  #feverbar { height: 10px; margin: 8px 28px 0; background: #2a1d12; border: 1px solid #6b5233; border-radius: 6px; overflow: hidden; position: relative; z-index: 2; }
+  #feverbar { height: 10px; margin: 7px 26px 0; background: #2a1d12; border: 1px solid #6b5233; border-radius: 6px; overflow: hidden; position: relative; z-index: 2; }
   #feverfill { height: 100%; width: 0%; background: linear-gradient(90deg, #b08d57, #e8a7b8, #ffd98a); transition: width .3s; }
-  main { display: flex; align-items: stretch; justify-content: center; gap: 10px; padding: 10px 18px 0; position: relative; z-index: 2; }
-  .host { width: 190px; text-align: center; padding-top: 6px; }
-  .host .name { font-size: 18px; color: #f6e8c8; margin-top: 4px; }
+  main { display: flex; align-items: stretch; justify-content: center; gap: 8px; padding: 6px 16px 0; position: relative; z-index: 2; }
+  .host { width: 196px; text-align: center; padding-top: 4px; }
+  .host img { width: 182px; border-radius: 18px; box-shadow: 0 10px 24px rgba(0,0,0,.55); }
+  .host .name { font-size: 19px; color: #f6e8c8; margin-top: 5px; }
+  .host .handcount { display: inline-block; margin-top: 5px; background: #3a2a1c; border: 1px solid #b08d57; color: #ffd98a; border-radius: 999px; padding: 4px 14px; font-size: 16px; }
   .host .say { background: #f3ead9; color: #3a2a1c; border-radius: 14px; padding: 9px 12px; font-size: 15px; min-height: 58px; margin-top: 8px; line-height: 1.35; }
   .bob { animation: bob 2.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  #board { flex: 1; max-width: 860px; }
-  #columns { display: flex; gap: 16px; justify-content: center; padding-top: 26px; }
-  .col { width: 132px; min-height: 300px; position: relative; }
-  .col .slot { position: absolute; inset: 0; border: 2px dashed rgba(176,141,87,.45); border-radius: 16px; }
-  .col .count { position: absolute; bottom: -26px; left: 0; right: 0; text-align: center; color: #cbb489; font-size: 14px; }
-  .card { width: 118px; height: 168px; border-radius: 16px; border: 4px solid #f3ead9; position: relative; cursor: pointer; box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: transform .18s, box-shadow .18s; user-select: none; flex: none; }
-  .card:hover { transform: translateY(-6px) rotate(-1deg); }
-  .card .big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 62px; font-weight: bold; color: #fff; text-shadow: 0 3px 6px rgba(0,0,0,.45); }
-  .card .corner { position: absolute; font-size: 19px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-  .card .tl { top: 7px; left: 10px; } .card .br { bottom: 7px; right: 10px; transform: rotate(180deg); }
-  .card .oval { position: absolute; inset: 22px 12px; border: 3px solid rgba(255,255,255,.75); border-radius: 50%; transform: rotate(-18deg); }
+  .host.hit img { animation: shake .45s ease; }
+  @keyframes shake { 25% { transform: translateX(-7px) rotate(-2deg); } 60% { transform: translateX(7px) rotate(2deg); } }
+  #board { flex: 1; max-width: 780px; text-align: center; }
+  #stage { font-size: 19px; color: #ffd98a; margin-top: 4px; }
+  #tutorial { font-size: 20px; color: #f6e8c8; background: rgba(58,42,28,.8); border: 1px solid #6b5233; border-radius: 999px; display: inline-block; padding: 7px 22px; margin-top: 7px; min-height: 40px; }
+  #tutorial.hot { background: linear-gradient(90deg, #a52a2a, #e05252); color: #fff; border-color: #ffd98a; animation: pulse .45s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  #table { position: relative; height: 372px; margin-top: 8px; }
+  #felt { position: absolute; left: 50%; top: 50%; width: 520px; height: 340px; transform: translate(-50%,-50%); background: radial-gradient(ellipse at center, #4a3520 0%, #2e2013 68%, #21160d 100%); border: 3px solid #b08d57; border-radius: 50%; box-shadow: inset 0 0 60px rgba(0,0,0,.65), 0 18px 40px rgba(0,0,0,.5); }
+  #deck { position: absolute; left: 74px; top: 96px; width: 104px; height: 148px; border-radius: 14px; border: 4px solid #f3ead9; background: repeating-linear-gradient(45deg, #3a2a1c 0 10px, #543d24 10px 20px); box-shadow: 6px 6px 0 #21160d, 12px 12px 0 rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-size: 34px; color: #e8a7b8; }
+  #deckcount { position: absolute; left: 74px; top: 252px; width: 104px; text-align: center; color: #cbb489; font-size: 15px; }
+  #pile { position: absolute; left: 50%; top: 50%; width: 190px; height: 270px; transform: translate(-50%,-50%); cursor: pointer; }
+  .card { width: 150px; height: 214px; border-radius: 18px; border: 5px solid #f3ead9; position: absolute; left: 20px; top: 28px; box-shadow: 0 12px 26px rgba(0,0,0,.6); user-select: none; }
+  .card .big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: bold; color: #fff; text-shadow: 0 3px 7px rgba(0,0,0,.5); }
+  .card .corner { position: absolute; font-size: 24px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+  .card .tl { top: 8px; left: 12px; } .card .br { bottom: 8px; right: 12px; transform: rotate(180deg); }
+  .card .oval { position: absolute; inset: 26px 14px; border: 4px solid rgba(255,255,255,.8); border-radius: 50%; transform: rotate(-18deg); }
   .red { background: linear-gradient(150deg, #e05252, #a52a2a); }
   .blue { background: linear-gradient(150deg, #4a7fc9, #274b82); }
   .gold { background: linear-gradient(150deg, #e0aa3e, #9c6d1e); }
   .plum { background: linear-gradient(150deg, #9a5fb0, #5e3370); }
   .wild { background: conic-gradient(#e05252 0 25%, #e0aa3e 0 50%, #4a7fc9 0 75%, #9a5fb0 0); }
-  .card.selected { outline: 4px solid #ffd98a; transform: translateY(-14px) scale(1.05); }
-  .card.hintglow { outline: 4px solid #ffd98a; animation: pulse .7s ease-in-out infinite alternate; }
-  @keyframes pulse { from { box-shadow: 0 0 6px #ffd98a; } to { box-shadow: 0 0 26px #ffd98a; } }
-  .card.pop { animation: pop .45s ease forwards; }
-  @keyframes pop { 40% { transform: scale(1.18) rotate(4deg); } 100% { transform: scale(0) rotate(14deg); opacity: 0; } }
-  .stackcard { position: absolute; left: 7px; }
-  #handwrap { margin-top: 44px; text-align: center; }
-  #handlabel { font-size: 16px; color: #cbb489; margin-bottom: 8px; }
-  #hand { display: flex; gap: 14px; justify-content: center; }
-  #controls { display: flex; gap: 14px; justify-content: center; margin: 20px 0 26px; position: relative; z-index: 2; }
-  button { font-family: inherit; font-size: 18px; padding: 11px 26px; border-radius: 999px; border: 2px solid #b08d57; background: linear-gradient(180deg, #4a3520, #2e2013); color: #f6e8c8; cursor: pointer; }
-  button:hover { background: linear-gradient(180deg, #5d432a, #3a2a1c); }
-  #win { position: fixed; inset: 0; background: rgba(10,6,3,.78); display: none; align-items: center; justify-content: center; z-index: 5; }
-  #win .box { background: linear-gradient(170deg, #3a2a1c, #21160d); border: 2px solid #b08d57; border-radius: 24px; padding: 36px 54px; text-align: center; }
-  #win h2 { font-size: 42px; color: #ffd98a; margin-bottom: 10px; }
-  #win p { font-size: 19px; margin-bottom: 20px; line-height: 1.5; }
-  #toast { position: fixed; left: 50%; top: 86px; transform: translateX(-50%); background: #f3ead9; color: #3a2a1c; font-size: 19px; padding: 10px 24px; border-radius: 999px; opacity: 0; transition: opacity .25s; z-index: 4; pointer-events: none; }
+  .card.topcard { box-shadow: 0 16px 34px rgba(0,0,0,.7); }
+  .card.matchglow { outline: 5px solid #ffd98a; box-shadow: 0 0 42px #ffd98a, 0 12px 26px rgba(0,0,0,.6); }
+  #pilecount { position: absolute; right: 66px; top: 150px; background: #f3ead9; color: #3a2a1c; font-size: 19px; font-weight: bold; border-radius: 999px; padding: 8px 18px; box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+  #slapbtn { font-family: inherit; font-size: 38px; font-weight: bold; letter-spacing: 2px; padding: 16px 74px; border-radius: 999px; border: 4px solid #ffd98a; background: linear-gradient(180deg, #e05252, #a52a2a); color: #fff; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.55); }
+  #slapbtn:hover { transform: scale(1.04); }
+  #slapbtn.locked { filter: grayscale(.7); opacity: .55; }
+  #myhand { margin-top: 10px; font-size: 18px; color: #cbb489; }
+  #myhand b { color: #ffd98a; font-size: 22px; }
+  #controls { display: flex; gap: 14px; justify-content: center; margin: 14px 0 24px; position: relative; z-index: 2; }
+  .smallbtn { font-family: inherit; font-size: 17px; padding: 10px 24px; border-radius: 999px; border: 2px solid #b08d57; background: linear-gradient(180deg, #4a3520, #2e2013); color: #f6e8c8; cursor: pointer; }
+  .floattext { position: fixed; z-index: 6; font-size: 40px; font-weight: bold; color: #ffd98a; text-shadow: 0 3px 8px rgba(0,0,0,.7); pointer-events: none; animation: floatup 1.15s ease forwards; }
+  @keyframes floatup { to { transform: translateY(-110px) scale(1.25); opacity: 0; } }
+  .burst { position: fixed; z-index: 6; font-size: 26px; color: #e8a7b8; pointer-events: none; animation: burst 0.95s ease forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(240deg); opacity: 0; } }
+  #win { position: fixed; inset: 0; background: rgba(10,6,3,.8); display: none; align-items: center; justify-content: center; z-index: 7; }
+  #win .box { background: linear-gradient(170deg, #3a2a1c, #21160d); border: 2px solid #b08d57; border-radius: 24px; padding: 36px 58px; text-align: center; }
+  #win h2 { font-size: 44px; color: #ffd98a; margin-bottom: 10px; }
+  #win p { font-size: 20px; margin-bottom: 20px; line-height: 1.55; }
+  #toast { position: fixed; left: 50%; top: 88px; transform: translateX(-50%); background: #f3ead9; color: #3a2a1c; font-size: 20px; font-weight: bold; padding: 10px 26px; border-radius: 999px; opacity: 0; transition: opacity .25s; z-index: 6; pointer-events: none; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Sakura Stack <span class="jp">櫻花接龍</span></h1>
+  <h1>Sakura Slap <span class="jp">櫻花冚棉胎</span></h1>
   <div class="hud">
     <div>Score<b id="score">0</b></div>
     <div>Combo<b id="combo">x0</b></div>
-    <div>Cards left<b id="left">20</b></div>
+    <div>Piles won<b id="piles">0 / 5</b></div>
+    <div>Best<b id="best">0</b></div>
     <div>Time<b id="time">0:00</b></div>
   </div>
 </header>
 <div id="feverbar"><div id="feverfill"></div></div>
 <main>
-  <div class="host">
-    <div class="bob" id="cat"></div>
+  <div class="host" id="cathost">
+    <div class="bob"><img src="assets/cat.webp" alt="賓士貓"></div>
     <div class="name">賓士貓</div>
-    <div class="say" id="catsay">Match colour or number, clear every column.</div>
+    <div class="handcount">Rival hand <span id="cathand">12</span> cards</div>
+    <div class="say" id="catsay">Cards flip onto the pile. Slap when the top two match.</div>
   </div>
   <div id="board">
-    <div id="columns"></div>
-    <div id="handwrap">
-      <div id="handlabel">Your hand, tap a card then tap a column top card</div>
-      <div id="hand"></div>
+    <div id="stage">Level 1, gentle flips</div>
+    <div id="tutorial">Watch the pile, slap a colour or number match</div>
+    <div id="table">
+      <div id="felt"></div>
+      <div id="deck">櫻</div>
+      <div id="deckcount">Deck <span id="deckn">40</span></div>
+      <div id="pile" title="Slap the pile"></div>
+      <div id="pilecount">Pile 0</div>
     </div>
+    <button id="slapbtn">SLAP!</button>
+    <div id="myhand">Your hand <b id="playerhand">12</b> cards, collect 5 piles to win</div>
   </div>
-  <div class="host">
-    <div class="bob" id="shark" style="animation-delay:1.2s"></div>
+  <div class="host" id="sharkhost">
+    <div class="bob" style="animation-delay:1.2s"><img src="assets/shark.webp" alt="鯊魚"></div>
     <div class="name">鯊魚</div>
-    <div class="say" id="sharksay">Action cards pop extra cards. Wild pops anything.</div>
+    <div class="handcount">Rival hand <span id="sharkhand">12</span> cards</div>
+    <div class="say" id="sharksay">Action cards are slap chances too. Plus cards dump cards on the rival.</div>
   </div>
 </main>
 <div id="controls">
-  <button id="hintbtn">Hint</button>
-  <button id="drawbtn">Draw a card</button>
-  <button id="newbtn">New game</button>
+  <button class="smallbtn" id="pausebtn">Pause flips</button>
+  <button class="smallbtn" id="newbtn">New game</button>
 </div>
 <div id="toast"></div>
 <div id="win"><div class="box">
   <h2>櫻花全開 Sakura Bloom</h2>
   <p id="wintext"></p>
-  <button id="againbtn">Play again</button>
+  <button class="smallbtn" id="againbtn">Play again</button>
 </div></div>
 
 <script>
 const COLOURS = ['red','blue','gold','plum'];
-const ACTIONS = ['⊘','⇄','+2'];
+const ACTIONS = ['⊘','⇄','+2','+4','★'];
 let seed = 20261218;
 function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
 function pick(a){ return a[Math.floor(rnd()*a.length)]; }
-function makeCard(forceMatch){
-  if (forceMatch) return { colour: forceMatch.colour, value: forceMatch.value };
+function isAction(c){ return ACTIONS.indexOf(c.value) >= 0; }
+function plusValue(c){ return c.value === '+2' ? 2 : (c.value === '+4' ? 4 : 0); }
+function randomCard(){
   const r = rnd();
-  if (r < 0.08) return { colour:'wild', value:'★' };
-  if (r < 0.26) return { colour: pick(COLOURS), value: pick(ACTIONS) };
+  if (r < 0.05) return { colour:'wild', value:'+4' };
+  if (r < 0.09) return { colour:'wild', value:'★' };
+  if (r < 0.15) return { colour: pick(COLOURS), value:'+2' };
+  if (r < 0.27) return { colour: pick(COLOURS), value: pick(['⊘','⇄']) };
   return { colour: pick(COLOURS), value: String(Math.floor(rnd()*10)) };
 }
-let columns = [], hand = [], score = 0, combo = 0, fever = 0, selected = -1, seconds = 0, timer = null, won = false, moves = 0;
+function matchingCard(prev){
+  const r = rnd();
+  if (r < 0.45) return { colour: prev.colour === 'wild' ? pick(COLOURS) : prev.colour, value: String(Math.floor(rnd()*10)) };
+  if (r < 0.8 && !isAction(prev)) return { colour: pick(COLOURS), value: prev.value };
+  return randomCard();
+}
+let deck = [], pile = [], score = 0, combo = 0, fever = 0, pilesWon = 0, rivalPiles = 0;
+let playerHand = 12, rivalHand = 12, seconds = 0, won = false, over = false, paused = false, locked = false;
+let flipTimer = null, rivalTimer = null, clockTimer = null, flips = 0;
+const TARGET = 5;
+const best0 = Number(localStorage.getItem('sakuraSlapBest') || 0);
 
-function matches(a, b){ return a.colour === 'wild' || b.colour === 'wild' || a.colour === b.colour || a.value === b.value; }
-function tops(){ return columns.filter(c => c.length).map(c => c[c.length-1]); }
-function anyMatch(){ return hand.some(h => tops().some(t => matches(h, t))); }
-function ensurePlayable(){
-  if (!tops().length || anyMatch()) return;
-  const t = pick(tops());
-  hand[hand.length-1] = rnd() < 0.5 ? { colour: t.colour === 'wild' ? pick(COLOURS) : t.colour, value: String(Math.floor(rnd()*10)) } : { colour: pick(COLOURS), value: t.value === '★' ? '7' : t.value };
+function matchReason(){
+  if (!pile.length) return '';
+  const top = pile[pile.length - 1];
+  if (isAction(top)) return top.value === '+2' || top.value === '+4' ? 'Plus card landed, slap it' : 'Action card landed, slap it';
+  if (pile.length >= 2){
+    const prev = pile[pile.length - 2];
+    if (top.colour === prev.colour && top.colour !== 'wild') return 'Colour match on top, slap now';
+    if (top.value === prev.value) return 'Number match on top, slap now';
+  }
+  if (pile.length >= 3){
+    const third = pile[pile.length - 3];
+    if ((top.colour === third.colour && top.colour !== 'wild') || top.value === third.value) return 'Sandwich match, slap now';
+  }
+  return '';
+}
+function level(){ return Math.min(5, pilesWon + rivalPiles + 1); }
+function flipDelay(){ return Math.max(620, 1180 - (level() - 1) * 130); }
+function rivalDelay(){ return Math.max(850, 1750 - (level() - 1) * 200); }
+function buildDeck(){
+  deck = [];
+  let prev = null;
+  for (let i = 0; i < 64; i++){
+    const card = prev && rnd() < 0.5 ? matchingCard(prev) : randomCard();
+    deck.push(card);
+    prev = card;
+  }
 }
 function newGame(){
-  columns = [];
-  for (let i = 0; i < 5; i++){ const col = []; for (let j = 0; j < 4; j++) col.push(makeCard()); columns.push(col); }
-  hand = [makeCard(), makeCard(), makeCard(), makeCard(), makeCard()];
-  score = 0; combo = 0; fever = 0; selected = -1; seconds = 0; won = false; moves = 0;
-  ensurePlayable();
+  seed = 20261218;
+  buildDeck();
+  pile = []; score = 0; combo = 0; fever = 0; pilesWon = 0; rivalPiles = 0;
+  playerHand = 12; rivalHand = 12; seconds = 0; won = false; over = false; paused = false; locked = false; flips = 0;
   document.getElementById('win').style.display = 'none';
-  clearInterval(timer);
-  timer = setInterval(() => { if (!won){ seconds++; renderHud(); } }, 1000);
-  say('cat', 'Match colour or number, clear every column.');
-  say('shark', 'Action cards pop extra cards. Wild pops anything.');
+  document.getElementById('pausebtn').textContent = 'Pause flips';
+  say('cat', 'Cards flip onto the pile. Slap when the top two match.');
+  say('shark', 'Action cards are slap chances too. Plus cards dump cards on the rival.');
+  /* Opening pile already in play, ending on a plus card slap chance. */
+  pile = [
+    { colour:'blue', value:'7' },
+    { colour:'gold', value:'3' },
+    { colour:'red', value:'3' },
+    { colour:'plum', value:'9' },
+    { colour:'red', value:'+2' }
+  ];
+  flips = pile.length;
   render();
+  startTimers();
+  armRival(3200);
 }
-function cardEl(card, extra){
+function startTimers(){
+  clearInterval(flipTimer); clearInterval(clockTimer);
+  flipTimer = setInterval(() => { if (!paused && !over) flipCard(); }, flipDelay());
+  clockTimer = setInterval(() => { if (!over){ seconds++; renderHud(); } }, 1000);
+}
+function restartFlipTimer(){
+  clearInterval(flipTimer);
+  flipTimer = setInterval(() => { if (!paused && !over) flipCard(); }, flipDelay());
+}
+function flipCard(){
+  if (over) return;
+  if (!deck.length){ endGame(); return; }
+  pile.push(deck.pop());
+  flips++;
+  render();
+  if (matchReason()) armRival(rivalDelay());
+}
+function armRival(delay){
+  clearTimeout(rivalTimer);
+  if (params.get('autotest') === '1' || params.get('shot')) return;
+  rivalTimer = setTimeout(() => { if (!over && matchReason()) rivalSlap(); }, delay);
+}
+function cardEl(card, i, total){
   const d = document.createElement('div');
-  d.className = 'card ' + card.colour + (extra ? ' ' + extra : '');
+  const top = i === total - 1;
+  d.className = 'card ' + card.colour + (top ? ' topcard' : '') + (top && matchReason() ? ' matchglow' : '');
+  const rot = ((i * 37) % 25) - 12;
+  const dx = ((i * 23) % 21) - 10;
+  const dy = ((i * 17) % 15) - 7;
+  d.style.transform = 'rotate(' + (top ? rot / 2 : rot) + 'deg) translate(' + dx + 'px,' + dy + 'px)';
+  d.style.zIndex = i;
   d.innerHTML = '<div class="oval"></div><div class="corner tl">' + card.value + '</div><div class="big">' + card.value + '</div><div class="corner br">' + card.value + '</div>';
   return d;
 }
 function renderHud(){
   document.getElementById('score').textContent = score;
   document.getElementById('combo').textContent = 'x' + combo;
-  document.getElementById('left').textContent = columns.reduce((s,c) => s + c.length, 0);
+  document.getElementById('piles').textContent = pilesWon + ' / ' + TARGET;
+  document.getElementById('best').textContent = Math.max(best0, score);
   document.getElementById('time').textContent = Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
   document.getElementById('feverfill').style.width = Math.min(100, fever * 20) + '%';
+  document.getElementById('deckn').textContent = deck.length;
+  document.getElementById('pilecount').textContent = 'Pile ' + pile.length;
+  document.getElementById('playerhand').textContent = playerHand;
+  document.getElementById('cathand').textContent = rivalHand;
+  document.getElementById('sharkhand').textContent = rivalHand;
+  document.getElementById('stage').textContent = 'Level ' + level() + (level() === 1 ? ', gentle flips' : ', faster flips, rival slaps quicker');
 }
 function render(){
-  const wrap = document.getElementById('columns');
+  const wrap = document.getElementById('pile');
   wrap.innerHTML = '';
-  columns.forEach((col, ci) => {
-    const c = document.createElement('div');
-    c.className = 'col';
-    c.innerHTML = '<div class="slot"></div>';
-    col.forEach((card, i) => {
-      const el = cardEl(card, 'stackcard');
-      el.style.top = (i * 34) + 'px';
-      el.style.zIndex = i;
-      if (i === col.length - 1) el.onclick = () => playOn(ci);
-      c.appendChild(el);
-    });
-    const n = document.createElement('div');
-    n.className = 'count';
-    n.textContent = col.length ? col.length + ' cards' : 'cleared 櫻';
-    c.appendChild(n);
-    wrap.appendChild(c);
-  });
-  const hw = document.getElementById('hand');
-  hw.innerHTML = '';
-  hand.forEach((card, i) => {
-    const el = cardEl(card, i === selected ? 'selected' : '');
-    el.onclick = () => { selected = (selected === i ? -1 : i); render(); };
-    hw.appendChild(el);
-  });
+  const show = pile.slice(-7);
+  show.forEach((card, i) => wrap.appendChild(cardEl(card, i, show.length)));
+  const reason = matchReason();
+  const tut = document.getElementById('tutorial');
+  tut.textContent = reason ? reason + ', hit SLAP' : 'Watch the pile, slap a colour match, number match, sandwich or action card';
+  tut.className = reason ? 'hot' : '';
+  tut.id = 'tutorial';
   renderHud();
 }
 function say(who, text){ document.getElementById(who + 'say').textContent = text; }
 function toast(text){
   const t = document.getElementById('toast');
   t.textContent = text; t.style.opacity = 1;
-  setTimeout(() => t.style.opacity = 0, 1400);
+  setTimeout(() => t.style.opacity = 0, 1500);
 }
-function popColumn(ci, count){
-  let popped = 0;
-  while (count > 0 && columns[ci].length){ columns[ci].pop(); popped++; count--; }
-  return popped;
+function floatText(text, x, y){
+  const el = document.createElement('div');
+  el.className = 'floattext';
+  el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
 }
-function playOn(ci){
-  if (won || selected < 0 || !columns[ci].length){ if (selected < 0) toast('Pick a hand card first'); return; }
-  const card = hand[selected];
-  const top = columns[ci][columns[ci].length - 1];
-  if (!matches(card, top)){
-    combo = 0; fever = 0;
-    say('shark', 'No match there. Colour or number must agree.');
-    toast('No match');
+function burst(x, y, n){
+  for (let i = 0; i < n; i++){
+    const el = document.createElement('div');
+    el.className = 'burst';
+    el.textContent = '櫻';
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.setProperty('--dx', (rnd() * 340 - 170) + 'px');
+    el.style.setProperty('--dy', (rnd() * -260 - 30) + 'px');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+}
+function pileCenter(){
+  const r = document.getElementById('pile').getBoundingClientRect();
+  return { x: r.left + r.width / 2 - 60, y: r.top + 40 };
+}
+function hitHost(who){
+  const el = document.getElementById(who + 'host');
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+}
+function slap(){
+  if (over || locked || !pile.length) return;
+  const reason = matchReason();
+  const c = pileCenter();
+  if (!reason){
+    combo = 0; fever = 0; score = Math.max(0, score - 30);
+    locked = true;
+    document.getElementById('slapbtn').classList.add('locked');
+    say('shark', 'Wrong slap, small penalty and a brief lockout.');
+    toast('Wrong slap, minus 30');
+    floatText('-30', c.x, c.y);
     render();
+    setTimeout(() => { locked = false; document.getElementById('slapbtn').classList.remove('locked'); }, 800);
     return;
   }
-  moves++;
+  clearTimeout(rivalTimer);
+  const top = pile[pile.length - 1];
+  const plus = plusValue(top);
   combo++; fever = Math.min(5, fever + 1);
-  let pops = 1, note = '';
-  if (card.value === '⊘'){ pops = 2; note = 'Skip pops two cards.'; }
-  if (card.value === '+2'){ pops = 3; note = 'Draw Two pops three cards.'; }
-  if (card.value === '⇄'){
-    columns.forEach(col => { if (col.length > 1) col.reverse(); });
-    note = 'Reverse flips every column.';
+  const gained = pile.length * 50 + combo * 25 + (fever >= 5 ? 100 : 0);
+  score += gained;
+  pilesWon++;
+  playerHand = Math.max(0, playerHand - 1);
+  if (plus){
+    rivalHand += plus;
+    say('cat', 'Got the ' + top.value + ', rival hand gains ' + plus + ' cards, now ' + rivalHand + '.');
+    say('shark', 'Ouch, plus cards bury our hand. We will slap back.');
+    hitHost('cat'); hitHost('shark');
+    toast('Plus ' + plus + ', rival hand +' + plus + ' cards');
+  } else {
+    say('cat', 'Clean slap, pile is yours. ' + reason + '.');
+    say('shark', combo >= 3 ? 'Combo x' + combo + ', fever rising.' : 'Fast hands, keep watching the top card.');
   }
-  if (card.colour === 'wild'){ pops = 2; note = 'Wild pops two cards, any colour.'; }
-  const popped = popColumn(ci, pops);
-  const feverBonus = fever >= 5 ? 50 : 0;
-  score += popped * 100 + combo * 10 + feverBonus;
-  hand[selected] = makeCard();
-  selected = -1;
-  if (note) say('cat', note);
-  else if (combo >= 4) say('cat', 'Combo x' + combo + ', fever is building.');
-  else say('shark', 'Nice match, keep the chain going.');
-  if (feverBonus) toast('FEVER bonus +50');
-  ensurePlayable();
+  floatText('+' + gained, c.x, c.y);
+  burst(c.x + 60, c.y + 90, 14);
+  pile = [];
   render();
-  if (columns.every(c => !c.length)){
-    won = true;
-    const stars = moves <= 16 ? '★★★' : (moves <= 22 ? '★★☆' : '★☆☆');
-    document.getElementById('wintext').innerHTML = stars + '<br>Every column cleared in ' + moves + ' moves.<br>Final score ' + score + ', time ' + document.getElementById('time').textContent + '.';
-    document.getElementById('win').style.display = 'flex';
-    say('cat', '櫻花全開, we did it.');
-    say('shark', 'Full bloom, champion stacking.');
-  }
+  restartFlipTimer();
+  if (pilesWon >= TARGET){ endGame(); return; }
+  setTimeout(() => { if (!over && !paused) flipCard(); }, 450);
 }
-document.getElementById('hintbtn').onclick = () => {
-  for (let hi = 0; hi < hand.length; hi++){
-    for (let ci = 0; ci < columns.length; ci++){
-      if (columns[ci].length && matches(hand[hi], columns[ci][columns[ci].length-1])){
-        selected = hi; render();
-        const colEl = document.getElementById('columns').children[ci];
-        const cards = colEl.querySelectorAll('.card');
-        if (cards.length) cards[cards.length-1].classList.add('hintglow');
-        say('cat', 'This pair matches, tap the glowing column.');
-        return;
-      }
-    }
+function rivalSlap(){
+  if (over || !pile.length || !matchReason()) return;
+  const top = pile[pile.length - 1];
+  const plus = plusValue(top);
+  rivalPiles++;
+  combo = 0; fever = 0;
+  rivalHand = Math.max(0, rivalHand - 1);
+  if (plus){
+    playerHand += plus;
+    say('shark', 'We slapped the ' + top.value + ' first, your hand gains ' + plus + ' cards, now ' + playerHand + '.');
+    say('cat', 'Plus cards hurt, slap faster next time.');
+    toast('Rival slap, your hand +' + plus + ' cards');
+  } else {
+    say('cat', 'We took that pile, too slow.');
+    say('shark', 'The pile is ours, watch for the next match.');
+    toast('Rival took the pile');
   }
-  toast('No match, draw a card');
-};
-document.getElementById('drawbtn').onclick = () => {
-  hand.push(makeCard());
-  if (hand.length > 7) hand.shift();
-  combo = 0;
-  ensurePlayable();
-  say('shark', 'Fresh card drawn, combo reset.');
+  pile = [];
   render();
+  restartFlipTimer();
+  setTimeout(() => { if (!over && !paused) flipCard(); }, 500);
+}
+function endGame(){
+  if (over) return;
+  over = true;
+  won = pilesWon >= TARGET || pilesWon > rivalPiles;
+  clearInterval(flipTimer); clearTimeout(rivalTimer);
+  if (score > best0) localStorage.setItem('sakuraSlapBest', String(score));
+  const stars = pilesWon >= 5 && combo >= 3 ? '★★★' : (pilesWon >= 4 ? '★★☆' : '★☆☆');
+  document.getElementById('wintext').innerHTML = stars + '<br>' +
+    (won ? 'You collected ' + pilesWon + ' piles and buried the rival hand at ' + rivalHand + ' cards.' : 'Rival collected more piles this time, slap the matches faster.') +
+    '<br>Final score ' + score + ', best combo chain and fever included, time ' + document.getElementById('time').textContent + '.';
+  document.getElementById('win').style.display = 'flex';
+  say('cat', won ? '櫻花全開, your slap wins.' : 'Good game, rematch soon.');
+  say('shark', won ? 'Full bloom, champion slapper.' : 'We keep the pile crown today.');
+  const c = pileCenter();
+  burst(c.x + 60, c.y + 80, 26);
+  render();
+}
+document.getElementById('slapbtn').onclick = slap;
+document.getElementById('pile').onclick = slap;
+document.addEventListener('keydown', e => { if (e.code === 'Space'){ e.preventDefault(); slap(); } });
+document.getElementById('pausebtn').onclick = () => {
+  paused = !paused;
+  document.getElementById('pausebtn').textContent = paused ? 'Resume flips' : 'Pause flips';
 };
 document.getElementById('newbtn').onclick = newGame;
 document.getElementById('againbtn').onclick = newGame;
-
-/* Mascots, locked prototypes as generated 3D artwork. */
-document.getElementById('cat').innerHTML = '<img src="assets/cat.webp" alt="賓士貓" style="width:178px;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.55)">';
-document.getElementById('shark').innerHTML = '<img src="assets/shark.webp" alt="鯊魚" style="width:178px;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.55)">';
 for (let i = 0; i < 14; i++){
   const p = document.createElement('div');
   p.className = 'petal'; p.textContent = '櫻';
@@ -271,32 +392,57 @@ for (let i = 0; i < 14; i++){
 /* Staged states for screenshots and the autotest solver. */
 const params = new URLSearchParams(location.search);
 newGame();
-function greedyStep(){
-  let best = null;
-  hand.forEach((h, hi) => columns.forEach((col, ci) => {
-    if (!col.length) return;
-    if (matches(h, col[col.length-1])){
-      const value = (h.value === '+2' ? 3 : (h.value === '⊘' || h.colour === 'wild' ? 2 : 1));
-      if (!best || value > best.value) best = { hi, ci, value };
-    }
-  }));
-  if (!best){ document.getElementById('drawbtn').click(); return true; }
-  selected = best.hi;
-  playOn(best.ci);
-  return true;
+function autoStep(){
+  if (over) return;
+  if (matchReason()){ slap(); return; }
+  flipCard();
 }
-if (params.get('shot') === 'mid'){ for (let i = 0; i < 6; i++) greedyStep(); }
-if (params.get('shot') === 'fever'){ for (let i = 0; i < 10; i++) greedyStep(); }
-if (params.get('shot') === 'win'){ let guard = 0; while (!won && guard++ < 80) greedyStep(); }
-if (params.get('autotest') === '1'){
+if (params.get('shot') === 'start'){
+  paused = true;
+  pile = [
+    { colour:'blue', value:'7' },
+    { colour:'gold', value:'3' },
+    { colour:'red', value:'3' },
+    { colour:'plum', value:'9' },
+    { colour:'red', value:'+2' }
+  ];
+  seconds = 0;
+  render();
+}
+if (params.get('shot') === 'mid'){
+  paused = true;
+  slap();
+  for (let i = 0; i < 5; i++) flipCard();
+  pile.push({ colour:'wild', value:'+4' });
+  render();
+}
+if (params.get('shot') === 'fever'){
+  paused = true;
   let guard = 0;
-  while (!won && guard++ < 120) greedyStep();
+  while (pilesWon < 3 && guard++ < 60) autoStep();
+  for (let i = 0; i < 6; i++) flipCard();
+  pile.push({ colour:'gold', value:'+2' });
+  combo = Math.max(combo, 4); fever = 5;
+  render();
+  const c = pileCenter();
+  floatText('FEVER +100', c.x - 40, c.y - 30);
+  burst(c.x + 60, c.y + 90, 16);
+}
+if (params.get('shot') === 'win'){
+  paused = true;
+  let guard = 0;
+  while (!over && guard++ < 160) autoStep();
+}
+if (params.get('autotest') === '1'){
+  paused = true;
+  let guard = 0;
+  while (!over && guard++ < 200) autoStep();
   const el = document.createElement('div');
   el.id = 'autotest-result';
-  el.textContent = won ? 'AUTOTEST PASS won in ' + moves + ' moves score ' + score : 'AUTOTEST FAIL not won';
+  el.textContent = won ? 'AUTOTEST PASS won piles ' + pilesWon + ' score ' + score + ' rivalHand ' + rivalHand : 'AUTOTEST FAIL piles ' + pilesWon + ' rival ' + rivalPiles;
   document.body.appendChild(el);
 }
-window.__game = { greedyStep, get won(){ return won; }, get score(){ return score; }, get moves(){ return moves; } };
+window.__game = { slap, flipCard, matchReason, get won(){ return won; }, get score(){ return score; }, get pilesWon(){ return pilesWon; } };
 </script>
 </body>
 </html>
