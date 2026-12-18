@@ -23,6 +23,17 @@ rivals slap it first and your own hand gains the cards instead. Collect
 five piles to reach the 櫻花全開 full bloom ending, with a star rating,
 best score saved, and flip speed rising gently every level.
 
+Version 3 polishes the parlour. Rule chips light up with the exact slap
+reason, colour, number, sandwich, action card or plus sting, so the next
+move is always obvious. Pile pips track the race to five, both rival
+hands and your own hand show as card fans, cards drop onto the pile with
+a flip motion, a good slap lands with a ring shockwave, a table shake,
+sakura bursts and floating score, and a soft synth pop plays with a mute
+button. Five named stages run from Gentle flips to the Full bloom finale,
+the ending reports best combo and slap accuracy, and the pace stays
+friendly, with frequent slap chances and a rival who gives you a fair
+moment before stealing the pile.
+
 ## How to play
 
 Open game/index.html in a browser. The first screen is already in play

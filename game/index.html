@@ -66,6 +66,28 @@
   #win h2 { font-size: 44px; color: #ffd98a; margin-bottom: 10px; }
   #win p { font-size: 20px; margin-bottom: 20px; line-height: 1.55; }
   #toast { position: fixed; left: 50%; top: 88px; transform: translateX(-50%); background: #f3ead9; color: #3a2a1c; font-size: 20px; font-weight: bold; padding: 10px 26px; border-radius: 999px; opacity: 0; transition: opacity .25s; z-index: 6; pointer-events: none; }
+  /* v3 polish: rule chips, pile pips, hand fans, flip and slap motion */
+  #rules { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .chip { font-size: 15px; padding: 5px 14px; border-radius: 999px; border: 1px solid #6b5233; background: rgba(42,29,18,.85); color: #cbb489; transition: all .18s; }
+  .chip.on { background: linear-gradient(90deg, #a52a2a, #e05252); color: #fff; border-color: #ffd98a; box-shadow: 0 0 18px rgba(255,217,138,.75); transform: scale(1.12); font-weight: bold; }
+  #pips { display: flex; gap: 7px; justify-content: center; margin-top: 8px; align-items: center; font-size: 15px; color: #cbb489; }
+  .pip { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #b08d57; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: transparent; background: rgba(42,29,18,.8); }
+  .pip.won { background: radial-gradient(circle at 35% 35%, #ffd98a, #b08d57); color: #3a2a1c; box-shadow: 0 0 12px rgba(255,217,138,.8); }
+  .fan { display: flex; justify-content: center; margin-top: 8px; min-height: 44px; }
+  .minicard { width: 30px; height: 42px; border-radius: 6px; border: 2px solid #f3ead9; margin-left: -12px; box-shadow: 0 4px 8px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .minicard:first-child { margin-left: 0; }
+  .minicard.back { background: repeating-linear-gradient(45deg, #3a2a1c 0 6px, #543d24 6px 12px); color: #e8a7b8; }
+  #myfan { display: flex; justify-content: center; margin-top: 6px; min-height: 46px; }
+  .card.dropin { animation: dropin .34s cubic-bezier(.2,1.6,.4,1); }
+  body.noanim .card.dropin, body.noanim .bob, body.noanim .petal { animation: none; }
+  @keyframes dropin { from { margin-top: -120px; opacity: 0; } to { margin-top: 0; opacity: 1; } }
+  .ring { position: fixed; z-index: 6; width: 60px; height: 60px; border: 5px solid #ffd98a; border-radius: 50%; pointer-events: none; animation: ringout .55s ease-out forwards; }
+  @keyframes ringout { to { transform: scale(3.4); opacity: 0; } }
+  body.shake main { animation: tableshake .3s ease; }
+  @keyframes tableshake { 25% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
+  #feverlabel { position: relative; z-index: 2; text-align: right; margin: 2px 30px 0; font-size: 13px; letter-spacing: 3px; color: #cbb489; }
+  .lantern { position: fixed; top: 64px; font-size: 30px; z-index: 1; filter: drop-shadow(0 0 14px rgba(255,180,90,.9)); animation: sway 4s ease-in-out infinite; pointer-events: none; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 </style>
 </head>
 <body>
@@ -80,16 +102,26 @@
   </div>
 </header>
 <div id="feverbar"><div id="feverfill"></div></div>
+<div id="feverlabel">FEVER</div>
 <main>
   <div class="host" id="cathost">
     <div class="bob"><img src="assets/cat.webp" alt="賓士貓"></div>
     <div class="name">賓士貓</div>
     <div class="handcount">Rival hand <span id="cathand">12</span> cards</div>
+    <div class="fan" id="catfan"></div>
     <div class="say" id="catsay">Cards flip onto the pile. Slap when the top two match.</div>
   </div>
   <div id="board">
     <div id="stage">Level 1, gentle flips</div>
     <div id="tutorial">Watch the pile, slap a colour or number match</div>
+    <div id="rules">
+      <span class="chip" id="chip-colour">Colour match</span>
+      <span class="chip" id="chip-number">Number match</span>
+      <span class="chip" id="chip-sandwich">Sandwich</span>
+      <span class="chip" id="chip-action">Action card</span>
+      <span class="chip" id="chip-plus">+2 / +4 sting</span>
+    </div>
+    <div id="pips"></div>
     <div id="table">
       <div id="felt"></div>
       <div id="deck">櫻</div>
@@ -99,16 +131,19 @@
     </div>
     <button id="slapbtn">SLAP!</button>
     <div id="myhand">Your hand <b id="playerhand">12</b> cards, collect 5 piles to win</div>
+    <div id="myfan"></div>
   </div>
   <div class="host" id="sharkhost">
     <div class="bob" style="animation-delay:1.2s"><img src="assets/shark.webp" alt="鯊魚"></div>
     <div class="name">鯊魚</div>
     <div class="handcount">Rival hand <span id="sharkhand">12</span> cards</div>
+    <div class="fan" id="sharkfan"></div>
     <div class="say" id="sharksay">Action cards are slap chances too. Plus cards dump cards on the rival.</div>
   </div>
 </main>
 <div id="controls">
   <button class="smallbtn" id="pausebtn">Pause flips</button>
+  <button class="smallbtn" id="soundbtn">Sound on</button>
   <button class="smallbtn" id="newbtn">New game</button>
 </div>
 <div id="toast"></div>
@@ -143,32 +178,56 @@ function matchingCard(prev){
 let deck = [], pile = [], score = 0, combo = 0, fever = 0, pilesWon = 0, rivalPiles = 0;
 let playerHand = 12, rivalHand = 12, seconds = 0, won = false, over = false, paused = false, locked = false;
 let flipTimer = null, rivalTimer = null, clockTimer = null, flips = 0;
+let slapsHit = 0, slapsMissed = 0, bestCombo = 0, soundOn = true, audioCtx = null;
+function beep(freq, dur, type, gain){
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sound is decoration only */ }
+}
+function slapSound(good){ beep(good ? 660 : 160, good ? 0.18 : 0.25, good ? 'triangle' : 'sawtooth', 0.09); if (good) setTimeout(() => beep(990, 0.22, 'triangle', 0.07), 70); }
 const TARGET = 5;
 const best0 = Number(localStorage.getItem('sakuraSlapBest') || 0);
 
-function matchReason(){
+function reasonKind(){
   if (!pile.length) return '';
   const top = pile[pile.length - 1];
-  if (isAction(top)) return top.value === '+2' || top.value === '+4' ? 'Plus card landed, slap it' : 'Action card landed, slap it';
+  if (plusValue(top)) return 'plus';
+  if (isAction(top)) return 'action';
   if (pile.length >= 2){
     const prev = pile[pile.length - 2];
-    if (top.colour === prev.colour && top.colour !== 'wild') return 'Colour match on top, slap now';
-    if (top.value === prev.value) return 'Number match on top, slap now';
+    if (top.colour === prev.colour && top.colour !== 'wild') return 'colour';
+    if (top.value === prev.value) return 'number';
   }
   if (pile.length >= 3){
     const third = pile[pile.length - 3];
-    if ((top.colour === third.colour && top.colour !== 'wild') || top.value === third.value) return 'Sandwich match, slap now';
+    if ((top.colour === third.colour && top.colour !== 'wild') || top.value === third.value) return 'sandwich';
   }
   return '';
 }
+function matchReason(){
+  const kind = reasonKind();
+  if (kind === 'plus') return 'Plus card landed, slap it';
+  if (kind === 'action') return 'Action card landed, slap it';
+  if (kind === 'colour') return 'Colour match on top, slap now';
+  if (kind === 'number') return 'Number match on top, slap now';
+  if (kind === 'sandwich') return 'Sandwich match, slap now';
+  return '';
+}
 function level(){ return Math.min(5, pilesWon + rivalPiles + 1); }
-function flipDelay(){ return Math.max(620, 1180 - (level() - 1) * 130); }
-function rivalDelay(){ return Math.max(850, 1750 - (level() - 1) * 200); }
+function flipDelay(){ return Math.max(700, 1260 - (level() - 1) * 120); }
+function rivalDelay(){ return Math.max(1050, 2100 - (level() - 1) * 220); }
 function buildDeck(){
   deck = [];
   let prev = null;
   for (let i = 0; i < 64; i++){
-    const card = prev && rnd() < 0.5 ? matchingCard(prev) : randomCard();
+    const card = prev && rnd() < 0.58 ? matchingCard(prev) : randomCard();
     deck.push(card);
     prev = card;
   }
@@ -178,6 +237,7 @@ function newGame(){
   buildDeck();
   pile = []; score = 0; combo = 0; fever = 0; pilesWon = 0; rivalPiles = 0;
   playerHand = 12; rivalHand = 12; seconds = 0; won = false; over = false; paused = false; locked = false; flips = 0;
+  slapsHit = 0; slapsMissed = 0; bestCombo = 0;
   document.getElementById('win').style.display = 'none';
   document.getElementById('pausebtn').textContent = 'Pause flips';
   say('cat', 'Cards flip onto the pile. Slap when the top two match.');
@@ -220,7 +280,7 @@ function armRival(delay){
 function cardEl(card, i, total){
   const d = document.createElement('div');
   const top = i === total - 1;
-  d.className = 'card ' + card.colour + (top ? ' topcard' : '') + (top && matchReason() ? ' matchglow' : '');
+  d.className = 'card ' + card.colour + (top ? ' topcard dropin' : '') + (top && matchReason() ? ' matchglow' : '');
   const rot = ((i * 37) % 25) - 12;
   const dx = ((i * 23) % 21) - 10;
   const dy = ((i * 17) % 15) - 7;
@@ -228,6 +288,32 @@ function cardEl(card, i, total){
   d.style.zIndex = i;
   d.innerHTML = '<div class="oval"></div><div class="corner tl">' + card.value + '</div><div class="big">' + card.value + '</div><div class="corner br">' + card.value + '</div>';
   return d;
+}
+function fanHtml(count, backs){
+  let html = '';
+  const show = Math.min(count, 9);
+  for (let i = 0; i < show; i++){
+    const rot = (i - (show - 1) / 2) * 7;
+    if (backs) html += '<div class="minicard back" style="transform:rotate(' + rot + 'deg)">櫻</div>';
+    else {
+      const c = COLOURS[i % COLOURS.length];
+      html += '<div class="minicard ' + c + '" style="transform:rotate(' + rot + 'deg)">' + ((i * 3 + 2) % 10) + '</div>';
+    }
+  }
+  return html;
+}
+function renderExtras(){
+  const kind = reasonKind();
+  ['colour','number','sandwich','action','plus'].forEach(k => {
+    document.getElementById('chip-' + k).className = 'chip' + (kind === k ? ' on' : '');
+  });
+  let pips = 'Piles ';
+  for (let i = 0; i < TARGET; i++) pips += '<span class="pip' + (i < pilesWon ? ' won' : '') + '">櫻</span>';
+  pips += ' rival ' + rivalPiles;
+  document.getElementById('pips').innerHTML = pips;
+  document.getElementById('catfan').innerHTML = fanHtml(rivalHand, true);
+  document.getElementById('sharkfan').innerHTML = fanHtml(rivalHand, true);
+  document.getElementById('myfan').innerHTML = fanHtml(playerHand, false);
 }
 function renderHud(){
   document.getElementById('score').textContent = score;
@@ -241,7 +327,8 @@ function renderHud(){
   document.getElementById('playerhand').textContent = playerHand;
   document.getElementById('cathand').textContent = rivalHand;
   document.getElementById('sharkhand').textContent = rivalHand;
-  document.getElementById('stage').textContent = 'Level ' + level() + (level() === 1 ? ', gentle flips' : ', faster flips, rival slaps quicker');
+  const stages = ['Gentle flips', 'Warm up', 'Sakura rush', 'Fever pace', 'Full bloom finale'];
+  document.getElementById('stage').textContent = 'Level ' + level() + ' of 5, ' + stages[level() - 1] + (level() === 1 ? '' : ', rival slaps quicker');
 }
 function render(){
   const wrap = document.getElementById('pile');
@@ -253,6 +340,7 @@ function render(){
   tut.textContent = reason ? reason + ', hit SLAP' : 'Watch the pile, slap a colour match, number match, sandwich or action card';
   tut.className = reason ? 'hot' : '';
   tut.id = 'tutorial';
+  renderExtras();
   renderHud();
 }
 function say(who, text){ document.getElementById(who + 'say').textContent = text; }
@@ -285,6 +373,16 @@ function pileCenter(){
   const r = document.getElementById('pile').getBoundingClientRect();
   return { x: r.left + r.width / 2 - 60, y: r.top + 40 };
 }
+function slapRing(x, y){
+  const el = document.createElement('div');
+  el.className = 'ring';
+  el.style.left = (x + 30) + 'px'; el.style.top = (y + 60) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 600);
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth;
+  document.body.classList.add('shake');
+}
 function hitHost(who){
   const el = document.getElementById(who + 'host');
   el.classList.remove('hit');
@@ -296,20 +394,24 @@ function slap(){
   const reason = matchReason();
   const c = pileCenter();
   if (!reason){
-    combo = 0; fever = 0; score = Math.max(0, score - 30);
+    combo = 0; fever = 0; score = Math.max(0, score - 20); slapsMissed++;
     locked = true;
+    slapSound(false);
     document.getElementById('slapbtn').classList.add('locked');
     say('shark', 'Wrong slap, small penalty and a brief lockout.');
-    toast('Wrong slap, minus 30');
-    floatText('-30', c.x, c.y);
+    toast('Wrong slap, minus 20');
+    floatText('-20', c.x, c.y);
     render();
-    setTimeout(() => { locked = false; document.getElementById('slapbtn').classList.remove('locked'); }, 800);
+    setTimeout(() => { locked = false; document.getElementById('slapbtn').classList.remove('locked'); }, 600);
     return;
   }
+  slapsHit++;
+  slapSound(true);
+  slapRing(c.x, c.y);
   clearTimeout(rivalTimer);
   const top = pile[pile.length - 1];
   const plus = plusValue(top);
-  combo++; fever = Math.min(5, fever + 1);
+  combo++; bestCombo = Math.max(bestCombo, combo); fever = Math.min(5, fever + 1);
   const gained = pile.length * 50 + combo * 25 + (fever >= 5 ? 100 : 0);
   score += gained;
   pilesWon++;
@@ -363,7 +465,7 @@ function endGame(){
   const stars = pilesWon >= 5 && combo >= 3 ? '★★★' : (pilesWon >= 4 ? '★★☆' : '★☆☆');
   document.getElementById('wintext').innerHTML = stars + '<br>' +
     (won ? 'You collected ' + pilesWon + ' piles and buried the rival hand at ' + rivalHand + ' cards.' : 'Rival collected more piles this time, slap the matches faster.') +
-    '<br>Final score ' + score + ', best combo chain and fever included, time ' + document.getElementById('time').textContent + '.';
+    '<br>Final score ' + score + ', best combo x' + bestCombo + ', slap accuracy ' + (slapsHit + slapsMissed ? Math.round(100 * slapsHit / (slapsHit + slapsMissed)) : 100) + ' percent, time ' + document.getElementById('time').textContent + '.';
   document.getElementById('win').style.display = 'flex';
   say('cat', won ? '櫻花全開, your slap wins.' : 'Good game, rematch soon.');
   say('shark', won ? 'Full bloom, champion slapper.' : 'We keep the pile crown today.');
@@ -378,6 +480,10 @@ document.getElementById('pausebtn').onclick = () => {
   paused = !paused;
   document.getElementById('pausebtn').textContent = paused ? 'Resume flips' : 'Pause flips';
 };
+document.getElementById('soundbtn').onclick = () => {
+  soundOn = !soundOn;
+  document.getElementById('soundbtn').textContent = soundOn ? 'Sound on' : 'Sound off';
+};
 document.getElementById('newbtn').onclick = newGame;
 document.getElementById('againbtn').onclick = newGame;
 for (let i = 0; i < 14; i++){
@@ -391,6 +497,7 @@ for (let i = 0; i < 14; i++){
 
 /* Staged states for screenshots and the autotest solver. */
 const params = new URLSearchParams(location.search);
+if (params.get('shot') || params.get('autotest') === '1') document.body.classList.add('noanim');
 newGame();
 function autoStep(){
   if (over) return;
