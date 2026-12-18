@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakura Stack 櫻花接龍</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: radial-gradient(1200px 700px at 50% -10%, #3a2a1c 0%, #1d140d 55%, #120c07 100%); color: #f3ead9; min-height: 100vh; overflow-x: hidden; }
+  .petal { position: fixed; top: -30px; font-size: 20px; color: #e8a7b8; opacity: .55; animation: fall linear infinite; pointer-events: none; z-index: 0; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(320deg); } }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px 4px; position: relative; z-index: 2; }
+  h1 { font-size: 34px; letter-spacing: 1px; color: #f6e8c8; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  h1 .jp { color: #e8a7b8; font-size: 26px; }
+  .hud { display: flex; gap: 14px; font-size: 17px; }
+  .hud div { background: rgba(58,42,28,.85); border: 1px solid #b08d57; border-radius: 12px; padding: 7px 16px; min-width: 108px; text-align: center; }
+  .hud b { display: block; font-size: 22px; color: #ffd98a; }
+  #feverbar { height: 10px; margin: 8px 28px 0; background: #2a1d12; border: 1px solid #6b5233; border-radius: 6px; overflow: hidden; position: relative; z-index: 2; }
+  #feverfill { height: 100%; width: 0%; background: linear-gradient(90deg, #b08d57, #e8a7b8, #ffd98a); transition: width .3s; }
+  main { display: flex; align-items: stretch; justify-content: center; gap: 10px; padding: 10px 18px 0; position: relative; z-index: 2; }
+  .host { width: 190px; text-align: center; padding-top: 6px; }
+  .host .name { font-size: 18px; color: #f6e8c8; margin-top: 4px; }
+  .host .say { background: #f3ead9; color: #3a2a1c; border-radius: 14px; padding: 9px 12px; font-size: 15px; min-height: 58px; margin-top: 8px; line-height: 1.35; }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  #board { flex: 1; max-width: 860px; }
+  #columns { display: flex; gap: 16px; justify-content: center; padding-top: 26px; }
+  .col { width: 132px; min-height: 300px; position: relative; }
+  .col .slot { position: absolute; inset: 0; border: 2px dashed rgba(176,141,87,.45); border-radius: 16px; }
+  .col .count { position: absolute; bottom: -26px; left: 0; right: 0; text-align: center; color: #cbb489; font-size: 14px; }
+  .card { width: 118px; height: 168px; border-radius: 16px; border: 4px solid #f3ead9; position: relative; cursor: pointer; box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: transform .18s, box-shadow .18s; user-select: none; flex: none; }
+  .card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .card .big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 62px; font-weight: bold; color: #fff; text-shadow: 0 3px 6px rgba(0,0,0,.45); }
+  .card .corner { position: absolute; font-size: 19px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .card .tl { top: 7px; left: 10px; } .card .br { bottom: 7px; right: 10px; transform: rotate(180deg); }
+  .card .oval { position: absolute; inset: 22px 12px; border: 3px solid rgba(255,255,255,.75); border-radius: 50%; transform: rotate(-18deg); }
+  .red { background: linear-gradient(150deg, #e05252, #a52a2a); }
+  .blue { background: linear-gradient(150deg, #4a7fc9, #274b82); }
+  .gold { background: linear-gradient(150deg, #e0aa3e, #9c6d1e); }
+  .plum { background: linear-gradient(150deg, #9a5fb0, #5e3370); }
+  .wild { background: conic-gradient(#e05252 0 25%, #e0aa3e 0 50%, #4a7fc9 0 75%, #9a5fb0 0); }
+  .card.selected { outline: 4px solid #ffd98a; transform: translateY(-14px) scale(1.05); }
+  .card.hintglow { outline: 4px solid #ffd98a; animation: pulse .7s ease-in-out infinite alternate; }
+  @keyframes pulse { from { box-shadow: 0 0 6px #ffd98a; } to { box-shadow: 0 0 26px #ffd98a; } }
+  .card.pop { animation: pop .45s ease forwards; }
+  @keyframes pop { 40% { transform: scale(1.18) rotate(4deg); } 100% { transform: scale(0) rotate(14deg); opacity: 0; } }
+  .stackcard { position: absolute; left: 7px; }
+  #handwrap { margin-top: 44px; text-align: center; }
+  #handlabel { font-size: 16px; color: #cbb489; margin-bottom: 8px; }
+  #hand { display: flex; gap: 14px; justify-content: center; }
+  #controls { display: flex; gap: 14px; justify-content: center; margin: 20px 0 26px; position: relative; z-index: 2; }
+  button { font-family: inherit; font-size: 18px; padding: 11px 26px; border-radius: 999px; border: 2px solid #b08d57; background: linear-gradient(180deg, #4a3520, #2e2013); color: #f6e8c8; cursor: pointer; }
+  button:hover { background: linear-gradient(180deg, #5d432a, #3a2a1c); }
+  #win { position: fixed; inset: 0; background: rgba(10,6,3,.78); display: none; align-items: center; justify-content: center; z-index: 5; }
+  #win .box { background: linear-gradient(170deg, #3a2a1c, #21160d); border: 2px solid #b08d57; border-radius: 24px; padding: 36px 54px; text-align: center; }
+  #win h2 { font-size: 42px; color: #ffd98a; margin-bottom: 10px; }
+  #win p { font-size: 19px; margin-bottom: 20px; line-height: 1.5; }
+  #toast { position: fixed; left: 50%; top: 86px; transform: translateX(-50%); background: #f3ead9; color: #3a2a1c; font-size: 19px; padding: 10px 24px; border-radius: 999px; opacity: 0; transition: opacity .25s; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sakura Stack <span class="jp">櫻花接龍</span></h1>
+  <div class="hud">
+    <div>Score<b id="score">0</b></div>
+    <div>Combo<b id="combo">x0</b></div>
+    <div>Cards left<b id="left">20</b></div>
+    <div>Time<b id="time">0:00</b></div>
+  </div>
+</header>
+<div id="feverbar"><div id="feverfill"></div></div>
+<main>
+  <div class="host">
+    <div class="bob" id="cat"></div>
+    <div class="name">賓士貓</div>
+    <div class="say" id="catsay">Match colour or number, clear every column.</div>
+  </div>
+  <div id="board">
+    <div id="columns"></div>
+    <div id="handwrap">
+      <div id="handlabel">Your hand, tap a card then tap a column top card</div>
+      <div id="hand"></div>
+    </div>
+  </div>
+  <div class="host">
+    <div class="bob" id="shark" style="animation-delay:1.2s"></div>
+    <div class="name">鯊魚</div>
+    <div class="say" id="sharksay">Action cards pop extra cards. Wild pops anything.</div>
+  </div>
+</main>
+<div id="controls">
+  <button id="hintbtn">Hint</button>
+  <button id="drawbtn">Draw a card</button>
+  <button id="newbtn">New game</button>
+</div>
+<div id="toast"></div>
+<div id="win"><div class="box">
+  <h2>櫻花全開 Sakura Bloom</h2>
+  <p id="wintext"></p>
+  <button id="againbtn">Play again</button>
+</div></div>
+
+<script>
+const COLOURS = ['red','blue','gold','plum'];
+const ACTIONS = ['⊘','⇄','+2'];
+let seed = 20261218;
+function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+function pick(a){ return a[Math.floor(rnd()*a.length)]; }
+function makeCard(forceMatch){
+  if (forceMatch) return { colour: forceMatch.colour, value: forceMatch.value };
+  const r = rnd();
+  if (r < 0.08) return { colour:'wild', value:'★' };
+  if (r < 0.26) return { colour: pick(COLOURS), value: pick(ACTIONS) };
+  return { colour: pick(COLOURS), value: String(Math.floor(rnd()*10)) };
+}
+let columns = [], hand = [], score = 0, combo = 0, fever = 0, selected = -1, seconds = 0, timer = null, won = false, moves = 0;
+
+function matches(a, b){ return a.colour === 'wild' || b.colour === 'wild' || a.colour === b.colour || a.value === b.value; }
+function tops(){ return columns.filter(c => c.length).map(c => c[c.length-1]); }
+function anyMatch(){ return hand.some(h => tops().some(t => matches(h, t))); }
+function ensurePlayable(){
+  if (!tops().length || anyMatch()) return;
+  const t = pick(tops());
+  hand[hand.length-1] = rnd() < 0.5 ? { colour: t.colour === 'wild' ? pick(COLOURS) : t.colour, value: String(Math.floor(rnd()*10)) } : { colour: pick(COLOURS), value: t.value === '★' ? '7' : t.value };
+}
+function newGame(){
+  columns = [];
+  for (let i = 0; i < 5; i++){ const col = []; for (let j = 0; j < 4; j++) col.push(makeCard()); columns.push(col); }
+  hand = [makeCard(), makeCard(), makeCard(), makeCard(), makeCard()];
+  score = 0; combo = 0; fever = 0; selected = -1; seconds = 0; won = false; moves = 0;
+  ensurePlayable();
+  document.getElementById('win').style.display = 'none';
+  clearInterval(timer);
+  timer = setInterval(() => { if (!won){ seconds++; renderHud(); } }, 1000);
+  say('cat', 'Match colour or number, clear every column.');
+  say('shark', 'Action cards pop extra cards. Wild pops anything.');
+  render();
+}
+function cardEl(card, extra){
+  const d = document.createElement('div');
+  d.className = 'card ' + card.colour + (extra ? ' ' + extra : '');
+  d.innerHTML = '<div class="oval"></div><div class="corner tl">' + card.value + '</div><div class="big">' + card.value + '</div><div class="corner br">' + card.value + '</div>';
+  return d;
+}
+function renderHud(){
+  document.getElementById('score').textContent = score;
+  document.getElementById('combo').textContent = 'x' + combo;
+  document.getElementById('left').textContent = columns.reduce((s,c) => s + c.length, 0);
+  document.getElementById('time').textContent = Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
+  document.getElementById('feverfill').style.width = Math.min(100, fever * 20) + '%';
+}
+function render(){
+  const wrap = document.getElementById('columns');
+  wrap.innerHTML = '';
+  columns.forEach((col, ci) => {
+    const c = document.createElement('div');
+    c.className = 'col';
+    c.innerHTML = '<div class="slot"></div>';
+    col.forEach((card, i) => {
+      const el = cardEl(card, 'stackcard');
+      el.style.top = (i * 34) + 'px';
+      el.style.zIndex = i;
+      if (i === col.length - 1) el.onclick = () => playOn(ci);
+      c.appendChild(el);
+    });
+    const n = document.createElement('div');
+    n.className = 'count';
+    n.textContent = col.length ? col.length + ' cards' : 'cleared 櫻';
+    c.appendChild(n);
+    wrap.appendChild(c);
+  });
+  const hw = document.getElementById('hand');
+  hw.innerHTML = '';
+  hand.forEach((card, i) => {
+    const el = cardEl(card, i === selected ? 'selected' : '');
+    el.onclick = () => { selected = (selected === i ? -1 : i); render(); };
+    hw.appendChild(el);
+  });
+  renderHud();
+}
+function say(who, text){ document.getElementById(who + 'say').textContent = text; }
+function toast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text; t.style.opacity = 1;
+  setTimeout(() => t.style.opacity = 0, 1400);
+}
+function popColumn(ci, count){
+  let popped = 0;
+  while (count > 0 && columns[ci].length){ columns[ci].pop(); popped++; count--; }
+  return popped;
+}
+function playOn(ci){
+  if (won || selected < 0 || !columns[ci].length){ if (selected < 0) toast('Pick a hand card first'); return; }
+  const card = hand[selected];
+  const top = columns[ci][columns[ci].length - 1];
+  if (!matches(card, top)){
+    combo = 0; fever = 0;
+    say('shark', 'No match there. Colour or number must agree.');
+    toast('No match');
+    render();
+    return;
+  }
+  moves++;
+  combo++; fever = Math.min(5, fever + 1);
+  let pops = 1, note = '';
+  if (card.value === '⊘'){ pops = 2; note = 'Skip pops two cards.'; }
+  if (card.value === '+2'){ pops = 3; note = 'Draw Two pops three cards.'; }
+  if (card.value === '⇄'){
+    columns.forEach(col => { if (col.length > 1) col.reverse(); });
+    note = 'Reverse flips every column.';
+  }
+  if (card.colour === 'wild'){ pops = 2; note = 'Wild pops two cards, any colour.'; }
+  const popped = popColumn(ci, pops);
+  const feverBonus = fever >= 5 ? 50 : 0;
+  score += popped * 100 + combo * 10 + feverBonus;
+  hand[selected] = makeCard();
+  selected = -1;
+  if (note) say('cat', note);
+  else if (combo >= 4) say('cat', 'Combo x' + combo + ', fever is building.');
+  else say('shark', 'Nice match, keep the chain going.');
+  if (feverBonus) toast('FEVER bonus +50');
+  ensurePlayable();
+  render();
+  if (columns.every(c => !c.length)){
+    won = true;
+    const stars = moves <= 16 ? '★★★' : (moves <= 22 ? '★★☆' : '★☆☆');
+    document.getElementById('wintext').innerHTML = stars + '<br>Every column cleared in ' + moves + ' moves.<br>Final score ' + score + ', time ' + document.getElementById('time').textContent + '.';
+    document.getElementById('win').style.display = 'flex';
+    say('cat', '櫻花全開, we did it.');
+    say('shark', 'Full bloom, champion stacking.');
+  }
+}
+document.getElementById('hintbtn').onclick = () => {
+  for (let hi = 0; hi < hand.length; hi++){
+    for (let ci = 0; ci < columns.length; ci++){
+      if (columns[ci].length && matches(hand[hi], columns[ci][columns[ci].length-1])){
+        selected = hi; render();
+        const colEl = document.getElementById('columns').children[ci];
+        const cards = colEl.querySelectorAll('.card');
+        if (cards.length) cards[cards.length-1].classList.add('hintglow');
+        say('cat', 'This pair matches, tap the glowing column.');
+        return;
+      }
+    }
+  }
+  toast('No match, draw a card');
+};
+document.getElementById('drawbtn').onclick = () => {
+  hand.push(makeCard());
+  if (hand.length > 7) hand.shift();
+  combo = 0;
+  ensurePlayable();
+  say('shark', 'Fresh card drawn, combo reset.');
+  render();
+};
+document.getElementById('newbtn').onclick = newGame;
+document.getElementById('againbtn').onclick = newGame;
+
+/* Mascots, locked prototypes as generated 3D artwork. */
+document.getElementById('cat').innerHTML = '<img src="assets/cat.webp" alt="賓士貓" style="width:178px;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.55)">';
+document.getElementById('shark').innerHTML = '<img src="assets/shark.webp" alt="鯊魚" style="width:178px;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.55)">';
+for (let i = 0; i < 14; i++){
+  const p = document.createElement('div');
+  p.className = 'petal'; p.textContent = '櫻';
+  p.style.left = (rnd()*100) + 'vw';
+  p.style.animationDuration = (9 + rnd()*10) + 's';
+  p.style.animationDelay = (-rnd()*12) + 's';
+  document.body.appendChild(p);
+}
+
+/* Staged states for screenshots and the autotest solver. */
+const params = new URLSearchParams(location.search);
+newGame();
+function greedyStep(){
+  let best = null;
+  hand.forEach((h, hi) => columns.forEach((col, ci) => {
+    if (!col.length) return;
+    if (matches(h, col[col.length-1])){
+      const value = (h.value === '+2' ? 3 : (h.value === '⊘' || h.colour === 'wild' ? 2 : 1));
+      if (!best || value > best.value) best = { hi, ci, value };
+    }
+  }));
+  if (!best){ document.getElementById('drawbtn').click(); return true; }
+  selected = best.hi;
+  playOn(best.ci);
+  return true;
+}
+if (params.get('shot') === 'mid'){ for (let i = 0; i < 6; i++) greedyStep(); }
+if (params.get('shot') === 'fever'){ for (let i = 0; i < 10; i++) greedyStep(); }
+if (params.get('shot') === 'win'){ let guard = 0; while (!won && guard++ < 80) greedyStep(); }
+if (params.get('autotest') === '1'){
+  let guard = 0;
+  while (!won && guard++ < 120) greedyStep();
+  const el = document.createElement('div');
+  el.id = 'autotest-result';
+  el.textContent = won ? 'AUTOTEST PASS won in ' + moves + ' moves score ' + score : 'AUTOTEST FAIL not won';
+  document.body.appendChild(el);
+}
+window.__game = { greedyStep, get won(){ return won; }, get score(){ return score; }, get moves(){ return moves; } };
+</script>
+</body>
+</html>
